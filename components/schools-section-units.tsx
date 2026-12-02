@@ -5,6 +5,7 @@ import { MapPin, Search, ExternalLink, School } from "lucide-react"
 import { AnimatedBackground } from "./animated-background"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import type { Dictionary } from "@/dictionaries/pt-BR"
 
 type SchoolUnit = {
   id: string
@@ -134,7 +135,13 @@ function mapsUrl(unit: SchoolUnit) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
 }
 
-export function SchoolsSectionUnits() {
+type Props = {
+  t: Dictionary["schoolsUnits"]
+  /** "home": seção com fundo animado; "page": dentro da página Para Escolas, sem fundo próprio. */
+  variant?: "home" | "page"
+}
+
+export function SchoolsSectionUnits({ t, variant = "home" }: Props) {
   const [query, setQuery] = React.useState("")
   const [stateFilter, setStateFilter] = React.useState<string>("ALL")
 
@@ -157,26 +164,26 @@ export function SchoolsSectionUnits() {
   return (
     <section
       id="unidades"
-      className="relative py-20 overflow-hidden cv-auto"
+      className={variant === "home" ? "relative py-20 overflow-hidden cv-auto" : "relative py-20"}
     >
-      <AnimatedBackground variant="about" />
+      {variant === "home" && <AnimatedBackground variant="about" />}
       <div className="container mx-auto px-6 relative z-10 max-w-300">
         {/* HEADER */}
         <div data-aos="fade-down" className="text-center mb-16 space-y-4">
           <div className="inline-block px-4 py-2 bg-gradient-to-r from-cyan-600/20 to-cyan-500/20 border border-cyan-400/50 rounded-full backdrop-blur">
             <p className="text-sm font-semibold text-cyan-500 flex items-center gap-2 justify-center">
               <School className="w-4 h-4" />
-              UNIDADES
+              {t.badge}
             </p>
           </div>
 
           <h2 className="font-heading text-4xl md:text-5xl font-bold bg-gradient-to-r from-orange-600 via-orange-400 to-orange-600 bg-clip-text text-transparent">
-            Escolas onde já estamos{" "}
-            <span className="text-transparent text-white">presentes</span>
+            {t.titleStart}{" "}
+            <span className="text-transparent text-white">{t.titleHighlight}</span>
           </h2>
 
           <p className="text-xl text-slate-300 max-w-3xl mx-auto">
-            Encontre rapidamente a unidade por nome, cidade ou estado e abra o endereço no mapa.
+            {t.subtitle}
           </p>
         </div>
 
@@ -188,7 +195,7 @@ export function SchoolsSectionUnits() {
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar por escola, cidade, UF..."
+              placeholder={t.searchPlaceholder}
               className="h-12 pl-11 bg-white/5 border-white/10 text-white placeholder:text-slate-400 backdrop-blur focus-visible:ring-0 focus-visible:ring-offset-0"
             />
           </div>
@@ -210,7 +217,7 @@ export function SchoolsSectionUnits() {
                       : "border-white/20 bg-white/5 text-white hover:bg-white/10 backdrop-blur"
                   }
                 >
-                  {uf === "ALL" ? "Todos" : uf}
+                  {uf === "ALL" ? t.all : uf}
                 </Button>
               )
             })}
@@ -248,10 +255,10 @@ export function SchoolsSectionUnits() {
 
                 <p className="text-slate-300 leading-relaxed mb-5">
                   <span className="text-slate-200 font-semibold">
-                    {unit.city ?? "Cidade não informada"}
+                    {unit.city ?? t.cityMissing}
                   </span>
                   <br />
-                  {hasAddress ? unit.address : "Endereço não informado (pendente)."}
+                  {hasAddress ? unit.address : t.addressMissing}
                 </p>
 
                 <Button
@@ -260,7 +267,7 @@ export function SchoolsSectionUnits() {
                   className="w-full border-white bg-white/10 hover:bg-cyan-500 hover:border-cyan-500 text-white backdrop-blur hover:scale-[1.02] transition-transform"
                 >
                   <a href={mapsUrl(unit)} target="_blank" rel="noreferrer">
-                    Ver no mapa
+                    {t.viewOnMap}
                     <ExternalLink className="ml-2 w-4 h-4" />
                   </a>
                 </Button>
@@ -272,14 +279,14 @@ export function SchoolsSectionUnits() {
         {/* EMPTY */}
         {filtered.length === 0 && (
           <div className="mt-12 rounded-2xl p-10 bg-white/5 border border-white/10 backdrop-blur text-center">
-            <p className="text-slate-300">Nenhuma unidade encontrada com esse filtro.</p>
+            <p className="text-slate-300">{t.empty}</p>
           </div>
         )}
 
         {/* Rodapé opcional com contador (mantendo padrão) */}
         <div className="mt-10 text-center text-slate-400">
-          Mostrando <span className="text-slate-200 font-semibold">{filtered.length}</span> de{" "}
-          <span className="text-slate-200 font-semibold">{SCHOOLS.length}</span> unidades
+          {t.showing} <span className="text-slate-200 font-semibold">{filtered.length}</span> {t.of}{" "}
+          <span className="text-slate-200 font-semibold">{SCHOOLS.length}</span> {t.units}
         </div>
       </div>
     </section>

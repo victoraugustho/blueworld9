@@ -5,6 +5,9 @@ import { SolutionsSection } from "@/components/solutions-section"
 import { BenefitsSection } from "@/components/benefits-section"
 import { Footer } from "@/components/footer"
 import { SectionDivider } from "@/components/section-divider"
+import { getDictionaryFor, pageMetadata } from "@/lib/dictionaries"
+import { hasLocale } from "@/lib/i18n"
+import { notFound } from "next/navigation"
 
 const SchoolsSectionUnits = dynamic(
   () => import("@/components/schools-section-units").then((mod) => mod.SchoolsSectionUnits),
@@ -30,19 +33,28 @@ function SectionPlaceholder({ id }: { id: string }) {
   )
 }
 
-export default function Home() {
+export async function generateMetadata({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params
+  return hasLocale(lang) ? pageMetadata(lang, "/") : {}
+}
+
+export default async function Home({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params
+  if (!hasLocale(lang)) notFound()
+  const dict = getDictionaryFor(lang)
+
   return (
     <main className="min-h-screen">
       <HeroSection />
       <AboutHomeSection />
       <SectionDivider variant="gradient" />
-      <SchoolsSectionUnits />
+      <SchoolsSectionUnits t={dict.schoolsUnits} />
       <SectionDivider variant="default" />
       <SolutionsSection />
       <SectionDivider variant="gradient" />
       <BenefitsSection />
       <SectionDivider variant="default" />
-      <ContactSection />
+      <ContactSection t={dict.contact} locale={lang} />
       <Footer />
     </main>
   )

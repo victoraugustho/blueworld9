@@ -1,21 +1,19 @@
 import { Home, Globe, School, Info, Users, Menu } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
+import type { LucideIcon } from "lucide-react"
+import { LanguageSwitcher } from "@/components/language-switcher"
+import { getDictionary, getLocale } from "@/lib/dictionaries"
+import { localizeHref } from "@/lib/i18n"
 
-const menuItems = [
-  { icon: Home, label: "Home", href: "/" },
-  { icon: Globe, label: "Impacto", href: "/impacto" },
-  { icon: School, label: "Para Escolas", href: "/para-escolas" },
-  { icon: Users, label: "Equipe", href: "/equipe" },
-  { icon: Info, label: "Sobre", href: "/sobre" },
-]
+type MenuItem = { icon: LucideIcon; label: string; href: string }
 
 const portalDomain = process.env.NEXT_PUBLIC_PORTAL_DOMAIN || "https://portal.bw9global.com"
 
-function NavLinks({ mobile = false }: { mobile?: boolean }) {
+function NavLinks({ items, mobile = false }: { items: MenuItem[]; mobile?: boolean }) {
   return (
     <>
-      {menuItems.map((item) => {
+      {items.map((item) => {
         const Icon = item.icon
 
         return (
@@ -33,7 +31,20 @@ function NavLinks({ mobile = false }: { mobile?: boolean }) {
   )
 }
 
-export function GlassmorphismNav() {
+export async function GlassmorphismNav() {
+  const locale = await getLocale()
+  const dict = await getDictionary()
+  const t = dict.nav
+  const href = (path: string) => localizeHref(locale, path)
+
+  const menuItems: MenuItem[] = [
+    { icon: Home, label: t.home, href: href("/") },
+    { icon: Globe, label: t.impact, href: href("/impacto") },
+    { icon: School, label: t.schools, href: href("/para-escolas") },
+    { icon: Users, label: t.team, href: href("/equipe") },
+    { icon: Info, label: t.about, href: href("/sobre") },
+  ]
+
   return (
     <header
       className="
@@ -44,7 +55,7 @@ export function GlassmorphismNav() {
       <div className="max-w-6xl mx-auto px-4 sm:px-2 lg:px-8 py-3 sm:py-4 rounded-xl lg:rounded-full bg-white/10 backdrop-blur-md border border-white/20 shadow-xl sm:text-sm">
         <nav className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Link href="/">
+            <Link href={href("/")}>
               <Image
                 src="/webp/logo-branca-bw9-extends.webp"
                 alt="BlueWorld9"
@@ -56,52 +67,65 @@ export function GlassmorphismNav() {
           </div>
 
           <div className="hidden lg:flex items-center gap-2 sm:px-2">
-            <NavLinks />
+            <NavLinks items={menuItems} />
           </div>
 
           <div className="hidden lg:flex items-center">
+            <LanguageSwitcher
+              locale={locale}
+              label={dict.language.switchTo}
+              names={dict.language.names}
+              compact
+              className="mr-3"
+            />
             <Link
-              href="/#contato"
+              href={href("/#contato")}
               className="relative px-6 py-2 mr-4 rounded-full font-semibold text-white border hover:bg-white hover:text-blue-500 transition-all duration-800 hover:scale-[1.03]"
             >
-              <span className="relative z-10">Contato</span>
+              <span className="relative z-10">{t.contact}</span>
             </Link>
 
             <a
               href={portalDomain}
               className="relative px-6 py-2 rounded-full font-semibold text-white bg-gradient-to-r from-orange-500 to-rose-400 hover:from-emerald-400 hover:via-cyan-400 hover:to-blue-500 transition-all duration-800 hover:scale-[1.03] hover:border-2"
             >
-              <span className="relative z-10">Acessar Portal</span>
+              <span className="relative z-10">{t.portal}</span>
             </a>
           </div>
 
           <details className="lg:hidden">
             <summary
               className="list-none lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors cursor-pointer [&::-webkit-details-marker]:hidden"
-              aria-label="Abrir menu"
+              aria-label={t.openMenu}
             >
               <Menu className="w-6 h-6 text-white" />
             </summary>
 
             <div className="absolute left-4 right-4 mt-4 pt-4 border-t border-white/20 rounded-xl bg-slate-900/90 backdrop-blur-xl p-4 shadow-2xl">
               <div className="flex flex-col gap-2">
-                <NavLinks mobile />
+                <NavLinks items={menuItems} mobile />
               </div>
 
-              <div className="pt-4 border-t border-white/20 mt-4 flex flex-wrap gap-3">
+              <div className="pt-4 border-t border-white/20 mt-4 flex flex-wrap items-center gap-3">
                 <a
                   href={portalDomain}
                   className="relative px-6 py-2 rounded-full font-semibold text-white bg-gradient-to-r from-emerald-500 via-cyan-500 to-blue-600 hover:from-emerald-400 hover:via-cyan-400 hover:to-blue-500 transition-all duration-800 hover:scale-[1.03]"
                 >
-                  <span className="relative z-10">Acessar Portal</span>
+                  <span className="relative z-10">{t.portal}</span>
                 </a>
 
                 <Link
-                  href="/#contato"
+                  href={href("/#contato")}
                   className="relative px-6 py-2 rounded-full font-semibold text-white border hover:bg-white hover:text-blue-500 transition-all duration-800 hover:scale-[1.03]"
                 >
-                  <span className="relative z-10">Contato</span>
+                  <span className="relative z-10">{t.contact}</span>
                 </Link>
+
+                <LanguageSwitcher
+                  locale={locale}
+                  label={dict.language.switchTo}
+                  names={dict.language.names}
+                />
               </div>
             </div>
           </details>

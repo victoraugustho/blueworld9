@@ -4,59 +4,39 @@ import Link from "next/link"
 import { Footer } from "@/components/footer"
 import { AnimatedBackground } from '@/components/animated-background'
 import { YoutubeHeroEmbed } from "@/components/subpage/youtube"
-import { SchoolsUnits } from "@/components/schools-units"
+import { SchoolsSectionUnits } from "@/components/schools-section-units"
+import { getDictionary, getDictionaryFor, getLocale, pageMetadata } from "@/lib/dictionaries"
+import { hasLocale, localizeHref } from "@/lib/i18n"
 
-const features = [
-  {
-    icon: GraduationCap,
-    title: "Formação Docente",
-    description: "Mentoria contínua e capacitação para professores",
-  },
-  {
-    icon: FileText,
-    title: "Integração BNCC e ODS",
-    description: "Programas alinhados com diretrizes nacionais e globais",
-  },
-  {
-    icon: Wrench,
-    title: "Ambientes Maker e STEAM",
-    description: "Espaços completos para aprendizagem prática",
-  },
-  {
-    icon: Heart,
-    title: "Acompanhamento Socioemocional",
-    description: "Suporte pedagógico e emocional integrado",
-  },
-  {
-    icon: FileText,
-    title: "Relatórios Personalizados",
-    description: "Análises detalhadas do progresso dos alunos",
-  },
-  {
-    icon: Sparkles,
-    title: "Consultoria Especializada",
-    description: "Suporte técnico e pedagógico dedicado",
-  },
-]
+// Textos em dictionaries/*.ts (schoolsPage.features), na mesma ordem.
+const featureIcons = [GraduationCap, FileText, Wrench, Heart, FileText, Sparkles]
 
-export default function ParaEscolasPage() {
+export async function generateMetadata({ params }: PageProps<"/[lang]/para-escolas">) {
+  const { lang } = await params
+  return hasLocale(lang) ? pageMetadata(lang, "/para-escolas", getDictionaryFor(lang).meta.pages.schools) : {}
+}
+
+export default async function ParaEscolasPage() {
+  const locale = await getLocale()
+  const dict = await getDictionary()
+  const t = dict.schoolsPage
+  const features = t.features.map((feature, i) => ({ ...feature, icon: featureIcons[i] }))
+
   return (
     <main className="pt-20 bg-primary">
       <section className="relative py-20 md:py-32"><AnimatedBackground />
         
         <div className="container mx-auto px-4">
           <div  data-aos="fade-up" className="max-w-4xl mx-auto text-center mb-16">
-            <h1 className="font-heading font-bold text-4xl md:text-6xl text-white mb-6">Para Escolas</h1>
+            <h1 className="font-heading font-bold text-4xl md:text-6xl text-white mb-6">{t.title}</h1>
             <p className="text-lg md:text-xl text-white/80 leading-relaxed">
-              A Blue World 9 oferece soluções completas e personalizadas para escolas que desejam inovar com propósito.
-              Oferecemos acompanhamento pedagógico, técnico e socioemocional, formação docente e integração total à
-              comunidade escolar.
+              {t.intro}
             </p>
           </div>
 
           <YoutubeHeroEmbed
             videoId="JG0G_lxcqYM"
-            title="Veja como a Blue World 9 transforma a educação"
+            title={t.videoTitle}
           />
 
 
@@ -82,19 +62,19 @@ export default function ParaEscolasPage() {
           <div data-aos="fade-down" className="max-w-4xl mx-auto">
             <div className="border-white border bg-gradient-to-r from-primary via-cyan-600 to-purple-800 rounded-2xl p-8 md:p-12 text-center shadow-2xl">
               <h2 className="font-heading font-bold text-2xl md:text-4xl text-white mb-4">
-                Descubra como transformar sua escola com a Blue World 9
+                {t.ctaTitle}
               </h2>
-              <p className="text-white/90 text-lg mb-8">Entre em contato e conheça nossas soluções personalizadas</p>
-              <Link href="/#contato">
+              <p className="text-white/90 text-lg mb-8">{t.ctaText}</p>
+              <Link href={localizeHref(locale, "/#contato")}>
                 <Button size="lg" className="bg-white text-primary hover:bg-white/90 text-lg px-8">
-                  Solicitar Apresentação
+                  {t.ctaButton}
                 </Button>
               </Link>
             </div>
           </div>
           {/* SECTION DE TODAS AS ESCOLAS*/ }
           <div>
-            <SchoolsUnits/>
+            <SchoolsSectionUnits t={dict.schoolsUnits} variant="page" />
           </div>
         </div>
       </section>

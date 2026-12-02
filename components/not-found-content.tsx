@@ -2,8 +2,12 @@ import Link from "next/link"
 import { Home, Mail, MapPin, Search } from "lucide-react"
 import { AnimatedBackground } from "@/components/animated-background"
 import { Button } from "@/components/ui/button"
+import type { Dictionary } from "@/dictionaries/pt-BR"
+import { localizeHref, type Locale } from "@/lib/i18n"
 
-export default function NotFound() {
+export function NotFoundContent({ t, locale }: { t: Dictionary["notFound"]; locale: Locale }) {
+  const href = (path: string) => localizeHref(locale, path)
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
       <AnimatedBackground variant="default" />
@@ -12,7 +16,7 @@ export default function NotFound() {
         <div className="mx-auto max-w-3xl text-center space-y-8">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-cyan-400/50 bg-cyan-500/10 text-cyan-200 backdrop-blur">
             <Search className="w-4 h-4" />
-            Pagina nao encontrada
+            {t.badge}
           </div>
 
           <h1 className="text-glow font-heading text-6xl sm:text-7xl md:text-8xl font-bold text-white">
@@ -20,8 +24,7 @@ export default function NotFound() {
           </h1>
 
           <p className="text-lg md:text-xl text-slate-200">
-            A pagina que voce tentou acessar nao existe ou foi movida. Use os
-            links abaixo para voltar ao caminho certo.
+            {t.text}
           </p>
 
           <div className="flex flex-col sm:flex-row justify-center gap-4">
@@ -30,9 +33,9 @@ export default function NotFound() {
               size="lg"
               className="bg-orange-500 hover:bg-orange-600 text-white text-lg px-8"
             >
-              <Link href="/">
+              <Link href={href("/")}>
                 <Home className="w-4 h-4" />
-                Voltar ao inicio
+                {t.home}
               </Link>
             </Button>
             <Button
@@ -41,9 +44,9 @@ export default function NotFound() {
               variant="outline"
               className="border-white/40 bg-white/10 text-white hover:bg-cyan-500 hover:border-cyan-500 text-lg px-8 backdrop-blur"
             >
-              <Link href="/#contato">
+              <Link href={href("/#contato")}>
                 <Mail className="w-4 h-4" />
-                Falar com a equipe
+                {t.talk}
               </Link>
             </Button>
           </div>
@@ -51,32 +54,32 @@ export default function NotFound() {
 
         <div className="mx-auto mt-16 grid w-full max-w-5xl grid-cols-1 gap-6 md:grid-cols-3">
           <Link
-            href="/sobre"
+            href={href("/sobre")}
             className="rounded-2xl border border-white/10 bg-white/5 p-6 text-left backdrop-blur transition hover:border-cyan-400/60 hover:bg-white/10"
           >
-            <h2 className="font-heading text-xl font-semibold text-white">Sobre a Blue World 9</h2>
+            <h2 className="font-heading text-xl font-semibold text-white">{t.cards.aboutTitle}</h2>
             <p className="mt-2 text-sm text-slate-300">
-              Conheca nossa historia, valores e metodologia.
+              {t.cards.aboutText}
             </p>
           </Link>
 
           <Link
-            href="/para-escolas"
+            href={href("/para-escolas")}
             className="rounded-2xl border border-white/10 bg-white/5 p-6 text-left backdrop-blur transition hover:border-orange-400/60 hover:bg-white/10"
           >
-            <h2 className="font-heading text-xl font-semibold text-white">Para escolas</h2>
+            <h2 className="font-heading text-xl font-semibold text-white">{t.cards.schoolsTitle}</h2>
             <p className="mt-2 text-sm text-slate-300">
-              Descubra como levar tecnologia e inovacao para sua escola.
+              {t.cards.schoolsText}
             </p>
           </Link>
 
           <Link
-            href="/impacto"
+            href={href("/impacto")}
             className="rounded-2xl border border-white/10 bg-white/5 p-6 text-left backdrop-blur transition hover:border-purple-400/60 hover:bg-white/10"
           >
-            <h2 className="font-heading text-xl font-semibold text-white">Impacto</h2>
+            <h2 className="font-heading text-xl font-semibold text-white">{t.cards.impactTitle}</h2>
             <p className="mt-2 text-sm text-slate-300">
-              Veja os resultados e historias de transformacao.
+              {t.cards.impactText}
             </p>
           </Link>
         </div>
@@ -84,9 +87,9 @@ export default function NotFound() {
         <div className="mx-auto mt-12 flex flex-col items-center gap-2 text-sm text-slate-400">
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-cyan-400" />
-            America Latina
+            {t.location}
           </div>
-          <span>Se precisar, estamos a um clique de distancia.</span>
+          <span>{t.help}</span>
         </div>
       </div>
     </main>

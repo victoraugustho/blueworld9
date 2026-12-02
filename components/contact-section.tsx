@@ -6,8 +6,19 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Mail, MapPin, Instagram, Linkedin, Youtube, Phone, Send, Sparkles, Rocket, Star, Heart } from "lucide-react"
+import type { Dictionary } from "@/dictionaries/pt-BR"
+import type { Locale } from "@/lib/i18n"
 
-export function ContactSection() {
+type Props = {
+  t: Dictionary["contact"]
+  locale: Locale
+}
+
+function fillTemplate(template: string, values: Record<string, string>) {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "")
+}
+
+export function ContactSection({ t, locale }: Props) {
   const [formData, setFormData] = useState({
     name: "",
     school: "",
@@ -23,16 +34,16 @@ export function ContactSection() {
   const validateForm = () => {
     const newErrors: Record<string, string> = {}
 
-    if (!formData.name.trim()) newErrors.name = "Nome é obrigatório"
-    if (!formData.school.trim()) newErrors.school = "Escola é obrigatória"
-    if (!formData.city.trim()) newErrors.city = "Cidade é obrigatória"
-    if (!formData.phone.trim()) newErrors.phone = "Telefone é obrigatório"
+    if (!formData.name.trim()) newErrors.name = t.errors.name
+    if (!formData.school.trim()) newErrors.school = t.errors.school
+    if (!formData.city.trim()) newErrors.city = t.errors.city
+    if (!formData.phone.trim()) newErrors.phone = t.errors.phone
     if (!formData.email.trim()) {
-      newErrors.email = "E-mail é obrigatório"
+      newErrors.email = t.errors.email
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = "E-mail inválido"
+      newErrors.email = t.errors.emailInvalid
     }
-    if (!formData.message.trim()) newErrors.message = "Mensagem é obrigatória"
+    if (!formData.message.trim()) newErrors.message = t.errors.message
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
@@ -58,15 +69,14 @@ export function ContactSection() {
         },
         body: JSON.stringify({
           ...formData,
+          language: locale,
           timestamp: new Date().toISOString(),
         }),
       })
 
       // Redirect to WhatsApp with pre-filled message
       const whatsappNumber = "556292752970"
-      const whatsappMessage = encodeURIComponent(
-        `Olá! Sou ${formData.name} da escola ${formData.school} em ${formData.city}. ${formData.message}`,
-      ) || "";
+      const whatsappMessage = encodeURIComponent(fillTemplate(t.whatsappMessage, formData))
       window.open(`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`, "_blank")
 
       // Reset form
@@ -74,7 +84,7 @@ export function ContactSection() {
       setErrors({})
     } catch (error) {
       console.error("Error submitting form:", error)
-      alert("Erro ao enviar formulário. Por favor, tente novamente.")
+      alert(t.errors.submit)
     } finally {
       setIsLoading(false)
     }
@@ -131,10 +141,10 @@ export function ContactSection() {
       <div className="container mx-auto px-4 relative z-10">
         <div data-aos="fade-up" className="max-w-4xl mx-auto text-center mb-16">
           <h2 className="font-heading font-bold text-4xl md:text-6xl bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent mb-6">
-            Vamos Conversar?
+            {t.title}
           </h2>
           <p className="text-lg md:text-xl text-white/80 leading-relaxed">
-            Estamos prontos para transformar a educação da sua escola com tecnologia e inovação
+            {t.subtitle}
           </p>
         </div>
 
@@ -143,7 +153,7 @@ export function ContactSection() {
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
                 <label htmlFor="name" className="block text-sm font-medium text-white/90 mb-2">
-                  Nome Completo *
+                  {t.fields.name}
                 </label>
                 <Input
                   id="name"
@@ -151,7 +161,7 @@ export function ContactSection() {
                   type="text"
                   value={formData.name}
                   onChange={handleChange}
-                  placeholder="Seu nome"
+                  placeholder={t.placeholders.name}
                   className="bg-slate-900/50 border-white/10 text-white placeholder:text-white/40"
                 />
                 {errors.name && <p className="text-red-400 text-sm mt-1">{errors.name}</p>}
@@ -159,7 +169,7 @@ export function ContactSection() {
 
               <div>
                 <label htmlFor="school" className="block text-sm font-medium text-white/90 mb-2">
-                  Escola *
+                  {t.fields.school}
                 </label>
                 <Input
                   id="school"
@@ -167,7 +177,7 @@ export function ContactSection() {
                   type="text"
                   value={formData.school}
                   onChange={handleChange}
-                  placeholder="Nome da escola"
+                  placeholder={t.placeholders.school}
                   className="bg-slate-900/50 border-white/10 text-white placeholder:text-white/40"
                 />
                 {errors.school && <p className="text-red-400 text-sm mt-1">{errors.school}</p>}
@@ -175,7 +185,7 @@ export function ContactSection() {
 
               <div>
                 <label htmlFor="city" className="block text-sm font-medium text-white/90 mb-2">
-                  Cidade *
+                  {t.fields.city}
                 </label>
                 <Input
                   id="city"
@@ -183,7 +193,7 @@ export function ContactSection() {
                   type="text"
                   value={formData.city}
                   onChange={handleChange}
-                  placeholder="Sua cidade"
+                  placeholder={t.placeholders.city}
                   className="bg-slate-900/50 border-white/10 text-white placeholder:text-white/40"
                 />
                 {errors.city && <p className="text-red-400 text-sm mt-1">{errors.city}</p>}
@@ -191,7 +201,7 @@ export function ContactSection() {
 
               <div>
                 <label htmlFor="phone" className="block text-sm font-medium text-white/90 mb-2">
-                  Telefone/WhatsApp *
+                  {t.fields.phone}
                 </label>
                 <Input
                   id="phone"
@@ -199,7 +209,7 @@ export function ContactSection() {
                   type="tel"
                   value={formData.phone}
                   onChange={handleChange}
-                  placeholder="(11) 99999-9999"
+                  placeholder={t.placeholders.phone}
                   className="bg-slate-900/50 border-white/10 text-white placeholder:text-white/40"
                 />
                 {errors.phone && <p className="text-red-400 text-sm mt-1">{errors.phone}</p>}
@@ -207,7 +217,7 @@ export function ContactSection() {
 
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-white/90 mb-2">
-                  E-mail *
+                  {t.fields.email}
                 </label>
                 <Input
                   id="email"
@@ -215,7 +225,7 @@ export function ContactSection() {
                   type="email"
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="seu@email.com"
+                  placeholder={t.placeholders.email}
                   className="bg-slate-900/50 border-white/10 text-white placeholder:text-white/40"
                 />
                 {errors.email && <p className="text-red-400 text-sm mt-1">{errors.email}</p>}
@@ -223,14 +233,14 @@ export function ContactSection() {
 
               <div>
                 <label htmlFor="message" className="block text-sm font-medium text-white/90 mb-2">
-                  Mensagem *
+                  {t.fields.message}
                 </label>
                 <Textarea
                   id="message"
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
-                  placeholder="Como podemos ajudar sua escola?"
+                  placeholder={t.placeholders.message}
                   rows={4}
                   className="bg-slate-900/50 border-white/10 text-white placeholder:text-white/40"
                 />
@@ -243,14 +253,14 @@ export function ContactSection() {
                 className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-semibold"
                 size="lg"
               >
-                {isLoading ? "Enviando..." : "Enviar e Falar no WhatsApp"}
+                {isLoading ? t.sending : t.submit}
               </Button>
             </form>
           </div>
 
           <div data-aos="fade-left" className="space-y-8">
             <div className="bg-slate-800/50 backdrop-blur-lg border border-white/10 rounded-2xl shadow-2xl p-8">
-              <h3 className="font-heading font-bold text-2xl text-cyan-400 mb-6">Informações de Contato</h3>
+              <h3 className="font-heading font-bold text-2xl text-cyan-400 mb-6">{t.infoTitle}</h3>
 
               <div className="space-y-6">
                 <div className="flex items-start gap-4">
@@ -258,7 +268,7 @@ export function ContactSection() {
                     <Mail className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <p className="font-medium text-white/90">E-mail</p>
+                    <p className="font-medium text-white/90">{t.email}</p>
                     <a
                       href="mailto:contato@bw9global.com"
                       className="text-cyan-400 hover:text-cyan-300 transition-colors"
@@ -273,7 +283,7 @@ export function ContactSection() {
                     <Phone className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <p className="font-medium text-white/90">WhatsApp</p>
+                    <p className="font-medium text-white/90">{t.whatsapp}</p>
                     <a
                       href="https://wa.me/556292752970"
                       target="_blank"
@@ -290,15 +300,15 @@ export function ContactSection() {
                     <MapPin className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <p className="font-medium text-white/90">Localização</p>
-                    <p className="text-white/70">América Latina</p>
+                    <p className="font-medium text-white/90">{t.locationLabel}</p>
+                    <p className="text-white/70">{t.location}</p>
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="bg-slate-800/50 backdrop-blur-lg border border-white/10 rounded-2xl shadow-2xl p-8">
-              <h3 className="font-heading font-bold text-2xl text-purple-400 mb-6">Redes Sociais</h3>
+              <h3 className="font-heading font-bold text-2xl text-purple-400 mb-6">{t.social}</h3>
 
               <div className="flex gap-4">
                 <a

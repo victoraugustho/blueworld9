@@ -8,10 +8,10 @@ import Image from "next/image"
 
 const iconMap = { Code, Users, Target, Zap }
 
-type Principle = {
+type PrincipleText = { title: string; description: string }
+
+type PrincipleStyle = {
   icon: keyof typeof iconMap
-  title: string
-  description: string
   image?: string
   gradient: string
   borderColor: string
@@ -22,12 +22,12 @@ type Principle = {
   shadowColor: string
 }
 
-const principles: Principle[] = [
+type Principle = PrincipleStyle & PrincipleText
+
+// Textos em dictionaries/*.ts (aboutHome/solutions/benefits.gallery), na mesma ordem.
+const principleStyles: PrincipleStyle[] = [
   {
     icon: "Code",
-    title: "Criatividade sem Limites",
-    description:
-      "Ensinamos através da programação para desenvolver liberdade criativa, permitindo que estudantes explorem um mundo sem limites físicos criando ambientes, personagens e ações.",
     image: "/webp/about-comp/01.webp",
     gradient: "from-cyan-400/20 to-cyan-600/30",
     borderColor: "border-cyan-600/50",
@@ -39,9 +39,6 @@ const principles: Principle[] = [
   },
   {
     icon: "Users",
-    title: "Experiência Prática Simplificada",
-    description:
-      "A abordagem STEAM só se completa com a ação. Por isso, a metodologia inclui recursos tangíveis e tecnológicos que possibilitam o aprendizado prático.",
     image: "/webp/about-comp/02.webp",
     gradient: "from-cyan-400/20 to-cyan-600/30",
     borderColor: "border-cyan-600/50",
@@ -53,9 +50,6 @@ const principles: Principle[] = [
   },
   {
     icon: "Target",
-    title: "Protagonismo Estudantil",
-    description:
-      "Posicionamos o estudante como o centro do processo criativo, promovendo autonomia e responsabilidade pelo próprio aprendizado.",
     image: "/webp/about-comp/03.webp",
     gradient: "from-cyan-400/20 to-cyan-600/30",
     borderColor: "border-cyan-600/50",
@@ -67,9 +61,6 @@ const principles: Principle[] = [
   },
   {
     icon: "Zap",
-    title: "Educação 5.0",
-    description:
-      "Aplicamos STEAM, Metodologias Ativas, IA e Educação Socioemocional, preparando nossos alunos para os desafios complexos do futuro.",
     image: "/webp/about-comp/04.webp",
     gradient: "from-cyan-400/20 to-cyan-600/30",
     borderColor: "border-cyan-600/50",
@@ -129,7 +120,9 @@ function PrincipleCard({ principle }: { principle: Principle }) {
   )
 }
 
-export function PrinciplesGallery() {
+export function PrinciplesGallery({ items }: { items: PrincipleText[] }) {
+  const principles: Principle[] = principleStyles.map((style, i) => ({ ...style, ...items[i] }))
+
   return (
     <>
       <div className="hidden md:grid grid-cols-2 gap-8 items-stretch">

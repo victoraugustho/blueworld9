@@ -2,6 +2,8 @@ import { Button } from "@/components/ui/button"
 import { BookOpen, Cpu, Lightbulb, Atom, GraduationCap } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
+import { getDictionary, getLocale } from "@/lib/dictionaries"
+import { localizeHref } from "@/lib/i18n"
 
 const mobileParticleLimit = 30
 
@@ -31,7 +33,10 @@ const particles = Array.from({ length: 80 }).map((_, i) => {
   }
 })
 
-export function HeroSection() {
+export async function HeroSection() {
+  const locale = await getLocale()
+  const t = (await getDictionary()).hero
+
   return (
     <section className="relative min-h-screen flex items-center overflow-hidden pt-32 pb-20">
       <div className="absolute inset-0 z-0">
@@ -86,15 +91,14 @@ export function HeroSection() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <div className="space-y-8">
             <h1 className="text-glow font-heading font-bold text-3xl md:text-5xl text-white leading-tight pt-10">
-              Transformando a educação com{" "}
-              <span className="text-cyan-400">Tecnologia</span>,{" "}
-              <span className="text-green-400">Criatividade</span> e{" "}
-              <span className="text-orange-500">Protagonismo Estudantil.</span>
+              {t.titleStart}{" "}
+              <span className="text-cyan-400">{t.technology}</span>,{" "}
+              <span className="text-green-400">{t.creativity}</span> {t.and}{" "}
+              <span className="text-orange-500">{t.protagonism}</span>
             </h1>
 
             <p className="text-lg md:text-xl text-white/90 max-w-xl">
-              Metodologias Ativas, Robótica, Tecnologia Maker, STEAM, IA e Educação
-              Socioemocional para preparar alunos para a Educação 5.0.
+              {t.subtitle}
             </p>
 
             <div className="flex flex-col md:flex-row gap-4">
@@ -103,7 +107,7 @@ export function HeroSection() {
                 className="bg-orange-500 hover:bg-orange-600 text-white text-lg px-8 hover:scale-[1.05]"
                 asChild
               >
-                <Link href="/#contato">Leve a Blue World 9 para sua escola</Link>
+                <Link href={localizeHref(locale, "/#contato")}>{t.ctaPrimary}</Link>
               </Button>
 
               <Button
@@ -112,7 +116,7 @@ export function HeroSection() {
                 className="border-white bg-white/10 hover:bg-cyan-500 hover:border-cyan-500 text-white text-lg px-8 backdrop-blur hover:scale-[1.05]"
                 asChild
               >
-                <Link href="/#contato">Solicite uma apresentação</Link>
+                <Link href={localizeHref(locale, "/#contato")}>{t.ctaSecondary}</Link>
               </Button>
             </div>
           </div>
@@ -121,7 +125,7 @@ export function HeroSection() {
             <div className="absolute -inset-4 bg-white/10 blur-2xl rounded-3xl" />
             <Image
               src="/webp/img-01.webp"
-              alt="Tecnologia e Educação"
+              alt={t.imageAlt}
               fill
               priority
               sizes="(max-width: 768px) 90vw, 45vw"
@@ -133,17 +137,17 @@ export function HeroSection() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mt-20 pt-10 border-t border-white/20 text-glow text-center">
           <div>
             <div className="text-5xl font-bold text-white">+20</div>
-            <p className="text-white/80 text-sm">Escolas</p>
+            <p className="text-white/80 text-sm">{t.stats.schools}</p>
           </div>
 
           <div>
-            <div className="text-5xl font-bold text-white">+{(15000).toLocaleString()}</div>
-            <p className="text-white/80 text-sm">Alunos</p>
+            <div className="text-5xl font-bold text-white">+{(15000).toLocaleString(locale)}</div>
+            <p className="text-white/80 text-sm">{t.stats.students}</p>
           </div>
 
           <div>
             <div className="text-5xl font-bold text-white">+100</div>
-            <p className="text-white/80 text-sm">Projetos Maker</p>
+            <p className="text-white/80 text-sm">{t.stats.projects}</p>
           </div>
         </div>
       </div>

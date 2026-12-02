@@ -13,10 +13,10 @@ import Image from "next/image"
 
 const iconMap = { CheckCircle2, TrendingUp, Brain, Heart, Target, Zap, Lightbulb, Award, Rocket }
 
-type Principle = {
+type PrincipleText = { title: string; description: string }
+
+type PrincipleStyle = {
   icon: keyof typeof iconMap
-  title: string
-  description: string
   image?: string
   gradient: string
   borderColor: string
@@ -27,12 +27,12 @@ type Principle = {
   shadowColor: string
 }
 
-const principles: Principle[] = [
+type Principle = PrincipleStyle & PrincipleText
+
+// Textos em dictionaries/*.ts (aboutHome/solutions/benefits.gallery), na mesma ordem.
+const principleStyles: PrincipleStyle[] = [
   {
     icon: "Brain",
-    title: "Desenvolvimento Cognitivo",
-    description:
-      "Estimula pensamento crítico, resolução de problemas e criatividade através de metodologias ativas.",
     gradient: "from-green-500/10 to-emerald-500/10",
     image: "/webp/benefits-comp/b-01.webp",
     borderColor: "border-green-400/50",
@@ -44,9 +44,6 @@ const principles: Principle[] = [
   },
   {
     icon: "Heart",
-    title: "Educação Socioemocional",
-    description:
-      "Desenvolve inteligência emocional, empatia, colaboração e habilidades de liderança.",
     gradient: "from-green-500/10 to-emerald-500/10",
     image: "/webp/benefits-comp/b-02.webp",
     borderColor: "border-green-400/50",
@@ -58,9 +55,6 @@ const principles: Principle[] = [
   },
   {
     icon: "Zap",
-    title: "Protagonismo Estudantil",
-    description:
-      "Coloca o aluno como centro do aprendizado, promovendo autonomia e responsabilidade.",
     gradient: "from-green-500/10 to-emerald-500/10",
     image: "/webp/benefits-comp/b-03.webp",
     borderColor: "border-green-400/50",
@@ -72,9 +66,6 @@ const principles: Principle[] = [
   },
   {
     icon: "TrendingUp",
-    title: "Preparação para o Futuro",
-    description:
-      "Ensina competências essenciais: criatividade, inovação, comunicação e adaptabilidade.",
     gradient: "from-green-500/10 to-emerald-500/10",
     image: "/webp/benefits-comp/b-04.webp",
     borderColor: "border-green-400/50",
@@ -86,9 +77,6 @@ const principles: Principle[] = [
   },
   {
     icon: "CheckCircle2",
-    title: "Aumento de Engajamento",
-    description:
-      "Alunos mais motivados, participativos e conectados com o processo educacional.",
     gradient: "from-green-500/10 to-emerald-500/10",
     image: "/webp/benefits-comp/b-05.webp",
     borderColor: "border-green-400/50",
@@ -100,9 +88,6 @@ const principles: Principle[] = [
   },
   {
     icon: "Zap",
-    title: "Resultados Mensuráveis",
-    description:
-      "Acompanhamento de progresso com dados e relatórios que demonstram impacto real.",
     gradient: "from-green-500/10 to-emerald-500/10",
     image: "/webp/benefits-comp/b-06.webp",
     borderColor: "border-green-400/50",
@@ -162,7 +147,9 @@ function PrincipleCard({ principle }: { principle: Principle }) {
   )
 }
 
-export function PrinciplesGallery() {
+export function PrinciplesGallery({ items }: { items: PrincipleText[] }) {
+  const principles: Principle[] = principleStyles.map((style, i) => ({ ...style, ...items[i] }))
+
   return (
     <>
       <div className="hidden md:grid grid-cols-3 gap-8 items-stretch">

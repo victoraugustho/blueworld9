@@ -2,8 +2,10 @@ import { CheckCircle2, TrendingUp, Heart, Brain, Zap, Star, Sparkles } from "luc
 import { AnimatedBackground } from "./animated-background"
 import Image from "next/image"
 import { PrinciplesGallery } from "@/components/secundary/benefits-gallery"
+import { getDictionary } from "@/lib/dictionaries"
 
-export function BenefitsSection() {
+export async function BenefitsSection() {
+  const t = (await getDictionary()).benefits
 
   return (
     <section className="relative py-20 overflow-hidden cv-auto">
@@ -12,18 +14,17 @@ export function BenefitsSection() {
         <div data-aos="fade-down" className="text-center mb-16 space-y-4">
           <div className="inline-block px-4 py-2 bg-gradient-to-r from-pink-500/20 to-purple-500/20 border border-pink-400/50 rounded-full backdrop-blur">
             <p className="text-sm font-semibold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">
-              BENEFÍCIOS PARA ALUNOS
+              {t.badge}
             </p>
           </div>
           <h2 className="font-heading text-4xl md:text-5xl font-bold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">
-            Transformação Real no{" "}
+            {t.titleStart}{" "}
             <br /><span className="text-white/80">
-              Desenvolvimento dos Alunos
+              {t.titleHighlight}
             </span>
           </h2>
           <p className="text-xl text-slate-300 max-w-3xl mx-auto">
-            Nossos programas desenvolvem competências essenciais para o século XXI, preparando jovens para carreiras de
-            sucesso e vida plena.
+            {t.subtitle}
           </p>
         </div>
 
@@ -33,7 +34,7 @@ export function BenefitsSection() {
             <div className="relative aspect-square rounded-2xl overflow-hidden z-[1]">
               <Image
                 src="/webp/alunos-geral.webp"
-                alt="Professor guiando alunos em atividades STEAM em sala de aula"
+                alt={t.imageAlt}
                 fill
                 sizes="(max-width: 768px) 100vw, 
                       (max-width: 1200px) 50vw, 
@@ -85,28 +86,22 @@ export function BenefitsSection() {
 
 
           <div data-aos="fade-left" className="space-y-6">
-            <h3 className="font-heading text-3xl font-bold text-pink-400">Impacto Real na Vida dos Alunos</h3>
+            <h3 className="font-heading text-3xl font-bold text-pink-400">{t.impactTitle}</h3>
             <p className="text-lg text-slate-300 leading-relaxed">
-              Nossos programas vão além do conhecimento técnico, focando no desenvolvimento de habilidades socioemocionais e competências essenciais para o sucesso acadêmico, profissional e pessoal no século XXI.
+              {t.impactText}
             </p>
             <div className="space-y-3">
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-green-400 mt-1 flex-shrink-0" />
-                <span className="text-slate-300">Desenvolvimento Integral: equilíbrio entre o desenvolvimento cognitivo, social e emocional.</span>
-              </div>
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-green-400 mt-1 flex-shrink-0" />
-                <span className="text-slate-300">Competências para o Futuro: aprimoramento do pensamento crítico, criatividade e resolução de problemas.</span>
-              </div>
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-green-400 mt-1 flex-shrink-0" />
-                <span className="text-slate-300">Engajamento Máximo: aumento significativo da motivação e da participação dos alunos.</span>
-              </div>
+              {t.points.map((point) => (
+                <div key={point} className="flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-green-400 mt-1 flex-shrink-0" />
+                  <span className="text-slate-300">{point}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
 
-        <PrinciplesGallery />
+        <PrinciplesGallery items={t.gallery} />
         
       </div>
     </section>

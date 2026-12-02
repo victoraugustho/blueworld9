@@ -2,8 +2,10 @@ import { Zap, Users, Lightbulb, Award, Code, Rocket, Sparkles, Trophy, SmilePlus
 import { AnimatedBackground } from "./animated-background"
 import Image from "next/image"
 import { PrinciplesGallery } from "@/components/secundary/solutions-gallery"
+import { getDictionary } from "@/lib/dictionaries"
 
-export function SolutionsSection() {
+export async function SolutionsSection() {
+  const t = (await getDictionary()).solutions
 
   return (
     <section className="relative py-20 overflow-hidden cv-auto">
@@ -12,64 +14,62 @@ export function SolutionsSection() {
         <div data-aos="fade-down" className="text-center mb-16 space-y-4">
           <div className="inline-block px-4 py-2 bg-gradient-to-r from-orange-500/20 to-red-500/20 border border-orange-400/50 rounded-full backdrop-blur">
             <p className="text-sm font-semibold bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">
-              NOSSAS SOLUÇÕES
+              {t.badge}
             </p>
           </div>
           <h2 className="font-heading text-4xl md:text-5xl font-bold bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">
-            Soluções Completas para{" "}
+            {t.titleStart}{" "}
             <span className="text-white/80">
-              Educação Transformadora
+              {t.titleHighlight}
             </span>
           </h2>
           <p className="text-xl text-slate-300 max-w-3xl mx-auto">
-            Oferecemos um ecossistema integrado de tecnologia, metodologia e suporte pedagógico para escolas que desejam
-            inovar.
+            {t.subtitle}
           </p>
         </div>
 
         <div className="mb-16 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div data-aos="fade-right" className="space-y-6 order-2 lg:order-1">
-            <h3 className="font-heading text-3xl font-bold text-orange-400">Tecnologia que Faz a Diferença</h3>
+            <h3 className="font-heading text-3xl font-bold text-orange-400">{t.techTitle}</h3>
             <p className="text-lg text-slate-300 leading-relaxed">
-              Oferecemos uma plataforma completa e integrada que conecta professores, alunos e gestores em um
-              ecossistema de aprendizado colaborativo e inovador.
+              {t.techText}
             </p>
             <div className="grid grid-cols-2 gap-4">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center">
                   <Code className="w-4 h-4 text-blue-400" />
                 </div>
-                <span className="text-slate-300 text-sm">LMS Moderno</span>
+                <span className="text-slate-300 text-sm">{t.features[0]}</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center">
                   <Users className="w-4 h-4 text-purple-400" />
                 </div>
-                <span className="text-slate-300 text-sm">Capacitação</span>
+                <span className="text-slate-300 text-sm">{t.features[1]}</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center">
                   <Lightbulb className="w-4 h-4 text-yellow-400" />
                 </div>
-                <span className="text-slate-300 text-sm">Maker Space</span>
+                <span className="text-slate-300 text-sm">{t.features[2]}</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
                   <Zap className="w-4 h-4 text-green-400" />
                 </div>
-                <span className="text-slate-300 text-sm">IA & Robótica</span>
+                <span className="text-slate-300 text-sm">{t.features[3]}</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
                   <SmilePlus className="w-4 h-4 text-green-400" />
                 </div>
-                <span className="text-slate-300 text-sm">Socioemocional</span>
+                <span className="text-slate-300 text-sm">{t.features[4]}</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
                   <Radio className="w-4 h-4 text-green-400" />
                 </div>
-                <span className="text-slate-300 text-sm">Social Network</span>
+                <span className="text-slate-300 text-sm">{t.features[5]}</span>
               </div>
             </div>
           </div>
@@ -79,7 +79,7 @@ export function SolutionsSection() {
             <div className="relative aspect-square rounded-2xl overflow-hidden z-[1]">
               <Image
                 src="/webp/alunos-tecnologia.webp"
-                alt="Professor guiando alunos em atividades STEAM"
+                alt={t.imageAlt}
                 fill
                 sizes="(max-width: 768px) 100vw,
                       (max-width: 1200px) 50vw,
@@ -129,7 +129,7 @@ export function SolutionsSection() {
             </div>
 
         </div>
-      <PrinciplesGallery />
+      <PrinciplesGallery items={t.gallery} />
       </div>
     </section>
   )

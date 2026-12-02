@@ -4,19 +4,11 @@ import { useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
-type VideoTestimonial = {
-  id: string
-  title?: string
-}
+// Os títulos (local de cada vídeo) ficam em dictionaries/*.ts (impact.videoTitles), na mesma ordem.
+const videoIds = ["d2rIOW-FZh4", "RU6sDEaTsjU", "hKyDvTrTrhQ", "BjKLkS2lP2s"]
 
-const videos: VideoTestimonial[] = [
-  { id: "d2rIOW-FZh4", title: "Paraguai" },
-  { id: "RU6sDEaTsjU", title: "Rio de Janeiro" },
-  { id: "hKyDvTrTrhQ", title: "Nova Iguaçu" },
-  { id: "BjKLkS2lP2s", title: "Anápolis" },
-]
-
-export function VideoTestimonialsCarousel() {
+export function VideoTestimonialsCarousel({ titles }: { titles: string[] }) {
+  const videos = videoIds.map((id, i) => ({ id, title: titles[i] }))
   const [active, setActive] = useState(0)
 
   const prev = () =>

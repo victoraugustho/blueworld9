@@ -15,13 +15,17 @@ import {
   Users,
 } from "lucide-react"
 import { AnimatedBackground } from "@/components/animated-background"
+import { getDictionary, getDictionaryFor, getLocale, pageMetadata, type Dictionary } from "@/lib/dictionaries"
+import { hasLocale, localizeHref, type Locale } from "@/lib/i18n"
 
-export const metadata: Metadata = {
-  title: "BlueWorld9 | Links Oficiais",
-  description: "Todos os links oficiais da BlueWorld9 em um unico lugar.",
-  alternates: {
-    canonical: "/bio",
-  },
+export async function generateMetadata({ params }: PageProps<"/[lang]/bio">): Promise<Metadata> {
+  const { lang } = await params
+  if (!hasLocale(lang)) return {}
+  const { pages } = getDictionaryFor(lang).meta
+  return {
+    ...pageMetadata(lang, "/bio", undefined, pages.bioDescription),
+    title: pages.bio,
+  }
 }
 
 type BioLink = {
@@ -32,63 +36,48 @@ type BioLink = {
   external?: boolean
 }
 
-const primaryLinks: BioLink[] = [
-  {
-    title: "Fale no WhatsApp",
-    subtitle: "Atendimento rapido com o time BlueWorld9",
-    href: "https://wa.me/5562992752970",
-    icon: MessageCircle,
-    external: true,
-  },
-  {
-    title: "Site Oficial",
-    subtitle: "Conheca programas, projetos e resultados",
-    href: "/",
-    icon: Globe2,
-  },
-  {
-    title: "Impacto",
-    subtitle: "Veja os resultados e transformacoes geradas",
-    href: "/impacto",
-    icon: Sparkles,
-  },
-]
+function buildLinks(locale: Locale, t: Dictionary["bio"]["links"]) {
+  const href = (path: string) => localizeHref(locale, path)
 
-const secondaryLinks: BioLink[] = [
-  {
-    title: "Para Escolas",
-    subtitle: "Educacao 5.0 aplicada na pratica",
-    href: "/para-escolas",
-    icon: Building2,
-  },
-  {
-    title: "Nossa Equipe",
-    subtitle: "Quem construi a BlueWorld9",
-    href: "/equipe",
-    icon: Users,
-  },
-  {
-    title: "Instagram",
-    subtitle: "@blueworld9_",
-    href: "https://www.instagram.com/blueworld9_",
-    icon: Instagram,
-    external: true,
-  },
-  {
-    title: "YouTube",
-    subtitle: "@BW9Global",
-    href: "https://www.youtube.com/@BW9Global",
-    icon: PlayCircle,
-    external: true,
-  },
-  {
-    title: "Email",
-    subtitle: "contato@bw9global.com",
-    href: "mailto:contato@bw9global.com",
-    icon: Mail,
-    external: true,
-  },
-]
+  const primaryLinks: BioLink[] = [
+    {
+      ...t.whatsapp,
+      href: "https://wa.me/5562992752970",
+      icon: MessageCircle,
+      external: true,
+    },
+    { ...t.site, href: href("/"), icon: Globe2 },
+    { ...t.impact, href: href("/impacto"), icon: Sparkles },
+  ]
+
+  const secondaryLinks: BioLink[] = [
+    { ...t.schools, href: href("/para-escolas"), icon: Building2 },
+    { ...t.team, href: href("/equipe"), icon: Users },
+    {
+      ...t.instagram,
+      subtitle: "@blueworld9_",
+      href: "https://www.instagram.com/blueworld9_",
+      icon: Instagram,
+      external: true,
+    },
+    {
+      ...t.youtube,
+      subtitle: "@BW9Global",
+      href: "https://www.youtube.com/@BW9Global",
+      icon: PlayCircle,
+      external: true,
+    },
+    {
+      ...t.email,
+      subtitle: "contato@bw9global.com",
+      href: "mailto:contato@bw9global.com",
+      icon: Mail,
+      external: true,
+    },
+  ]
+
+  return { primaryLinks, secondaryLinks }
+}
 
 function LinkCard({ link, featured = false }: { link: BioLink; featured?: boolean }) {
   const Icon = link.icon
@@ -140,7 +129,11 @@ function LinkCard({ link, featured = false }: { link: BioLink; featured?: boolea
   )
 }
 
-export default function BioPage() {
+export default async function BioPage() {
+  const locale = await getLocale()
+  const t = (await getDictionary()).bio
+  const { primaryLinks, secondaryLinks } = buildLinks(locale, t.links)
+
   return (
     <main className="relative min-h-screen overflow-x-hidden px-4 pb-14 pt-10 sm:pt-14">
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
@@ -176,10 +169,10 @@ export default function BioPage() {
           </div>
           <p className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-cyan-300/35 bg-cyan-400/10 px-3 py-1 text-xs font-semibold tracking-wide text-cyan-200">
             <BadgeCheck className="h-3.5 w-3.5" />
-            Perfil oficial BlueWorld9
+            {t.badge}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-white/75">
-            Tecnologia, inovacao e protagonismo para transformar a educacao.
+            {t.tagline}
           </p>
         </div>
 
@@ -190,7 +183,7 @@ export default function BioPage() {
         </div>
 
         <div className="rounded-3xl border border-white/12 bg-slate-900/60 p-4 shadow-xl backdrop-blur-md">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/45">Mais links</p>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/45">{t.moreLinks}</p>
           <div className="space-y-3">
             {secondaryLinks.map((link) => (
               <LinkCard key={link.title} link={link} />

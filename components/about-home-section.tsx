@@ -4,9 +4,14 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { PrinciplesGallery } from "@/components/secundary/about-gallery"
 import Link from "next/link"
+import { getDictionary, getLocale } from "@/lib/dictionaries"
+import { localizeHref } from "@/lib/i18n"
 
 
-export function AboutHomeSection() {
+export async function AboutHomeSection() {
+  const locale = await getLocale()
+  const t = (await getDictionary()).aboutHome
+
   return (
     <section className="relative py-20 overflow-hidden cv-auto">
       <AnimatedBackground variant="about" />
@@ -16,17 +21,17 @@ export function AboutHomeSection() {
         <div data-aos="fade-down" className="text-center mb-16 space-y-4">
           <div className="inline-block px-4 py-2 bg-gradient-to-r from-cyan-600/20 to-cyan-500/20 border border-cyan-400/50 rounded-full backdrop-blur">
             <p className="text-sm font-semibold text-cyan-500">
-              SOBRE NÓS
+              {t.badge}
             </p>
           </div>
           <h2 className="font-heading text-4xl md:text-5xl font-bold bg-gradient-to-r from-orange-600 via-orange-400 to-orange-600 bg-clip-text text-transparent">
-            Transformando Educação através da{" "}
+            {t.titleStart}{" "}
             <span className="text-transparent text-white">
-              Tecnologia e Criatividade
+              {t.titleHighlight}
             </span>
           </h2>
           <p className="text-xl text-slate-300 max-w-3xl mx-auto">
-            Integramos as melhores práticas com a vanguarda da inovação tecnológica, garantindo que cada estudante esteja totalmente preparado para os desafios do século XXI.
+            {t.subtitle}
           </p>
         </div>
 
@@ -36,7 +41,7 @@ export function AboutHomeSection() {
             <div data-aos="fade-up" className="relative aspect-square rounded-2xl overflow-hidden z-[1]">
               <Image
                 src="/webp/sala-de-aula.webp"
-                alt="Estudantes trabalhando com robótica e tecnologia em sala de aula"
+                alt={t.imageAlt}
                 fill
                 sizes="(max-width: 768px) 90vw,
                       (max-width: 1200px) 45vw,
@@ -87,23 +92,19 @@ export function AboutHomeSection() {
 
 
           <div data-aos="fade-left" className="space-y-6">
-            <h3 className="font-heading text-3xl font-bold text-cyan-500">Metodologia Inovadora que Transforma</h3>
+            <h3 className="font-heading text-3xl font-bold text-cyan-500">{t.methodTitle}</h3>
             <p className="text-lg text-slate-300 leading-relaxed">
-              Combinamos tecnologia de ponta com práticas pedagógicas comprovadas para criar experiências de aprendizado memoráveis e impactantes que preparam nossos alunos para os desafios do futuro.
+              {t.methodText}
             </p>
             <div className="w-full flex flex-wrap gap-3">
-              <span className="px-4 py-2 bg-yellow-400/20 border border-yellow-400/50 rounded-full text-yellow-300 text-sm">
-                STEAM
-              </span>
-              <span className="px-4 py-2 bg-yellow-400/20 border border-yellow-400/50 rounded-full text-yellow-300 text-sm">
-                Robótica
-              </span>
-              <span className="px-4 py-2 bg-yellow-400/20 border border-yellow-400/50 rounded-full text-yellow-300 text-sm">
-                Programação
-              </span>
-              <span className="px-4 py-2 bg-yellow-400/20 border border-yellow-400/50 rounded-full text-yellow-300 text-sm">
-                Maker
-              </span>
+              {t.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="px-4 py-2 bg-yellow-400/20 border border-yellow-400/50 rounded-full text-yellow-300 text-sm"
+                >
+                  {tag}
+                </span>
+              ))}
             </div>
             <Button
               size="lg"
@@ -112,11 +113,11 @@ export function AboutHomeSection() {
                         text-white text-lg px-8 backdrop-blur hover:scale-[1.05]"
               asChild
             >
-              <Link href="/sobre">Saiba Mais</Link>
+              <Link href={localizeHref(locale, "/sobre")}>{t.learnMore}</Link>
             </Button>
           </div>
         </div>
-          <PrinciplesGallery />
+          <PrinciplesGallery items={t.gallery} />
       </div>
     </section>
   )

@@ -21,6 +21,11 @@ README.md
 # Testes
 coverage
 .nyc_output
+tests
+
+# Ferramentas
+.claude
+.github
 
 # IDEs
 .vscode
@@ -29,12 +34,11 @@ coverage
 *.swo
 *~
 
-# Env
+# Env e segredos (nunca entram na imagem)
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+*.pem
+*.key
 
 # Logs
 logs

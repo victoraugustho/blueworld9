@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Mail, MapPin, Instagram, Linkedin, Youtube, Phone, Send, Sparkles, Rocket, Star, Heart } from "lucide-react"
 import type { Dictionary } from "@/dictionaries/pt-BR"
 import type { Locale } from "@/lib/i18n"
+import { CONTACT_LIMITS, type ContactErrorCode, type ContactField } from "@/lib/contact"
 
 type Props = {
   t: Dictionary["contact"]
@@ -28,6 +29,8 @@ export function ContactSection({ t, locale }: Props) {
     message: "",
   })
 
+  // Campo isca para robôs de spam (fica invisível para pessoas).
+  const [website, setWebsite] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
@@ -59,25 +62,34 @@ export function ContactSection({ t, locale }: Props) {
     setIsLoading(true)
 
     try {
-      // Send to n8n webhook
-      const webhookUrl = process.env.NEXT_PUBLIC_N8N_WEBHOOK_URL || "https://your-n8n-instance.com/webhook/contact"
-
-      await fetch(webhookUrl, {
+      // O servidor valida e repassa ao n8n; a URL do webhook não fica exposta no navegador.
+      const response = await fetch("/api/contact", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...formData,
-          language: locale,
-          timestamp: new Date().toISOString(),
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...formData, website, language: locale }),
       })
 
-      // Redirect to WhatsApp with pre-filled message
+      if (response.status === 429) {
+        alert(t.errors.rateLimit)
+        return
+      }
+
+      if (response.status === 400) {
+        const body = (await response.json().catch(() => ({}))) as {
+          errors?: Partial<Record<ContactField, ContactErrorCode>>
+        }
+        if (body.errors && Object.keys(body.errors).length > 0) {
+          setErrors(serverErrorMessages(body.errors))
+          return
+        }
+      }
+
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+
+      // Abre o WhatsApp com a mensagem preenchida
       const whatsappNumber = "556292752970"
       const whatsappMessage = encodeURIComponent(fillTemplate(t.whatsappMessage, formData))
-      window.open(`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`, "_blank")
+      window.open(`https://wa.me/${whatsappNumber}?text=${whatsappMessage}`, "_blank", "noopener,noreferrer")
 
       // Reset form
       setFormData({ name: "", school: "", city: "", phone: "", email: "", message: "" })
@@ -88,6 +100,16 @@ export function ContactSection({ t, locale }: Props) {
     } finally {
       setIsLoading(false)
     }
+  }
+
+  const serverErrorMessages = (codes: Partial<Record<ContactField, ContactErrorCode>>) => {
+    const messages: Record<string, string> = {}
+    for (const [field, code] of Object.entries(codes) as [ContactField, ContactErrorCode][]) {
+      if (code === "tooLong") messages[field] = t.errors.tooLong
+      else if (code === "invalid") messages[field] = field === "email" ? t.errors.emailInvalid : t.errors.invalid
+      else messages[field] = t.errors[field]
+    }
+    return messages
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -151,6 +173,19 @@ export function ContactSection({ t, locale }: Props) {
         <div className="grid md:grid-cols-2 gap-12 max-w-6xl mx-auto">
           <div data-aos="fade-right" className="bg-slate-800/50 backdrop-blur-lg border border-white/10 rounded-2xl shadow-2xl p-8">
             <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Isca anti-spam: escondida de pessoas e leitores de tela. */}
+              <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+                <label htmlFor="website">Website</label>
+                <input
+                  id="website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
               <div>
                 <label htmlFor="name" className="block text-sm font-medium text-white/90 mb-2">
                   {t.fields.name}
@@ -158,6 +193,7 @@ export function ContactSection({ t, locale }: Props) {
                 <Input
                   id="name"
                   name="name"
+                  maxLength={CONTACT_LIMITS.name}
                   type="text"
                   value={formData.name}
                   onChange={handleChange}
@@ -174,6 +210,7 @@ export function ContactSection({ t, locale }: Props) {
                 <Input
                   id="school"
                   name="school"
+                  maxLength={CONTACT_LIMITS.school}
                   type="text"
                   value={formData.school}
                   onChange={handleChange}
@@ -190,6 +227,7 @@ export function ContactSection({ t, locale }: Props) {
                 <Input
                   id="city"
                   name="city"
+                  maxLength={CONTACT_LIMITS.city}
                   type="text"
                   value={formData.city}
                   onChange={handleChange}
@@ -206,6 +244,7 @@ export function ContactSection({ t, locale }: Props) {
                 <Input
                   id="phone"
                   name="phone"
+                  maxLength={CONTACT_LIMITS.phone}
                   type="tel"
                   value={formData.phone}
                   onChange={handleChange}
@@ -222,6 +261,7 @@ export function ContactSection({ t, locale }: Props) {
                 <Input
                   id="email"
                   name="email"
+                  maxLength={CONTACT_LIMITS.email}
                   type="email"
                   value={formData.email}
                   onChange={handleChange}
@@ -238,6 +278,7 @@ export function ContactSection({ t, locale }: Props) {
                 <Textarea
                   id="message"
                   name="message"
+                  maxLength={CONTACT_LIMITS.message}
                   value={formData.message}
                   onChange={handleChange}
                   placeholder={t.placeholders.message}

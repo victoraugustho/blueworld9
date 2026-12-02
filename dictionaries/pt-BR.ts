@@ -242,6 +242,9 @@ const ptBR = {
       emailInvalid: "E-mail inválido",
       message: "Mensagem é obrigatória",
       submit: "Erro ao enviar formulário. Por favor, tente novamente.",
+      invalid: "Valor inválido",
+      tooLong: "Texto muito longo",
+      rateLimit: "Muitos envios em pouco tempo. Aguarde alguns minutos ou fale conosco direto pelo WhatsApp.",
     },
     // {name}, {school}, {city} e {message} são substituídos pelos dados do formulário.
     whatsappMessage: "Olá! Sou {name} da escola {school} em {city}. {message}",

@@ -15,6 +15,10 @@ import {
 
 const ONE_YEAR = 60 * 60 * 24 * 365
 
+// Marca as requisições que o próprio proxy reescreveu para /pt-BR/..., para que,
+// ao passarem de novo pelo proxy, não sejam redirecionadas de volta para a raiz.
+const INTERNAL_REWRITE_HEADER = "x-bw9-locale-rewrite"
+
 // Robôs de busca e de pré-visualização de links não são redirecionados:
 // eles encontram as versões de cada idioma pelas tags hreflang.
 const BOT_USER_AGENT =
@@ -64,8 +68,15 @@ export function proxy(request: NextRequest) {
     return rememberLocale(NextResponse.redirect(url), chosen)
   }
 
-  // 2) /pt-BR/... é o mesmo conteúdo da raiz: redireciona para a URL sem prefixo.
-  if (pathname === `/${defaultLocale}` || pathname.startsWith(`/${defaultLocale}/`)) {
+  const isDefaultLocalePath = pathname === `/${defaultLocale}` || pathname.startsWith(`/${defaultLocale}/`)
+
+  // Reescrita interna feita abaixo (passo 4): segue normalmente.
+  if (isDefaultLocalePath && request.headers.get(INTERNAL_REWRITE_HEADER) === "1") {
+    return NextResponse.next()
+  }
+
+  // 2) /pt-BR/... acessado de fora é o mesmo conteúdo da raiz: redireciona para a URL sem prefixo.
+  if (isDefaultLocalePath) {
     const url = request.nextUrl.clone()
     url.pathname = pathname.slice(defaultLocale.length + 1) || "/"
     return NextResponse.redirect(url, 308)
@@ -89,7 +100,9 @@ export function proxy(request: NextRequest) {
 
   const url = request.nextUrl.clone()
   url.pathname = `/${defaultLocale}${pathname}`
-  return withVary(NextResponse.rewrite(url))
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.set(INTERNAL_REWRITE_HEADER, "1")
+  return withVary(NextResponse.rewrite(url, { request: { headers: requestHeaders } }))
 }
 
 export const config = {

@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   blueworld9:
     build:
@@ -11,7 +9,23 @@ services:
       - "3000:3000"
     environment:
       - NODE_ENV=production
-      - NEXT_PUBLIC_N8N_WEBHOOK_URL=${NEXT_PUBLIC_N8N_WEBHOOK_URL}
+      # URL do webhook do n8n, lida pelo servidor em tempo de execução (nunca vai para o navegador).
+      # N8N_WEBHOOK_URL é o nome recomendado; NEXT_PUBLIC_N8N_WEBHOOK_URL continua funcionando.
+      - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL:-}
+      - NEXT_PUBLIC_N8N_WEBHOOK_URL=${NEXT_PUBLIC_N8N_WEBHOOK_URL:-}
+      # Só se o domínio passar pelo Cloudflare: TRUSTED_IP_HEADER=cf-connecting-ip
+      - TRUSTED_IP_HEADER=${TRUSTED_IP_HEADER:-}
+    # Endurecimento do container
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1001,gid=1001,mode=0700
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 200
     networks:
       - blueworld9-network
 
